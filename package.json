@@ -10,7 +10,10 @@
     "setup-audio": "python3 -m venv .venv-audio && .venv-audio/bin/pip install --upgrade pip && .venv-audio/bin/pip install -r tools/requirements.txt",
     "separate": ".venv-audio/bin/python tools/separate.py",
     "score": ".venv-audio/bin/python tools/score.py",
-    "check": "node scripts/run-tests.mjs"
+    "check": "node scripts/run-tests.mjs",
+    "build": "node build.mjs",
+    "preview": "npx wrangler@4 dev",
+    "deploy": "npx wrangler@4 deploy"
   },
   "dependencies": {
     "three": "^0.160.0"

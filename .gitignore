@@ -1,4 +1,6 @@
 node_modules/
+dist/
+.wrangler/
 .venv-audio/
 
 # made again by `npm run separate`

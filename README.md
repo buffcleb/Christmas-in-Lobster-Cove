@@ -7,6 +7,8 @@
 Six carols light the houses, boats, wharf and lighthouse. Sit back and watch the show, or go for a walk: there are
 parcels to deliver, ornaments to find and ten doors to open.
 
+**[See it live](https://lobstercovechristmas.buffcleb.com)**
+
 There are no 3D models or image files in it. The village, the people, the snow and the sea are all made from code when the
 page opens.
 
@@ -90,6 +92,36 @@ You need Python 3 and about 2 GB of space for the tool that splits songs.
    npm run score
    ```
 
+## Put it on Cloudflare
+
+You need a free [Cloudflare](https://dash.cloudflare.com/sign-up) account. Sign in once:
+
+```bash
+npx wrangler@4 login
+```
+
+Try it in Cloudflare's own runtime on your computer first, if you like. It prints an address to open:
+
+```bash
+npm run preview
+```
+
+Then put it online. **It goes live straight away, for anyone with the link:**
+
+```bash
+npm run deploy
+```
+
+The address appears at the end. Run the same command again to publish changes.
+
+- **The name in the address:** change `name` in [`wrangler.jsonc`](wrangler.jsonc) before the first deploy.
+- **Your own domain:** in the Cloudflare dashboard, open the Worker, then Settings, then Domains & Routes.
+- **Sharing the link:** put your own address in `ADDRESS` at the top of [`build.mjs`](build.mjs). The pictures shown with a
+  shared link are in `share/`.
+- **Song links:** songs load only inside the show, so other sites can't spend your allowance. It is a fence, not copy
+  protection.
+- **Taking it down:** `npx wrangler@4 delete`.
+
 ## What's in here
 
 | Path | What it is |
@@ -97,6 +129,7 @@ You need Python 3 and about 2 GB of space for the tool that splits songs.
 | `index.html`, `*.css`, `js/` | The show, in plain JavaScript modules with [Three.js](https://threejs.org) |
 | `js/wonders/` | What is behind the ten doors |
 | `assets/` | The songs, and what was measured in them |
+| `build.mjs`, `worker.js`, `wrangler.jsonc` | Putting it on Cloudflare |
 | `tools/` | The Python scripts that measure songs |
 | `test/` | Tests that play the show in a real browser |
 | [`WAYS_TO_VISIT.md`](WAYS_TO_VISIT.md) | How the five ways are built, and how to change them |
