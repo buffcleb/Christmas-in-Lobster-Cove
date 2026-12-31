@@ -1,0 +1,38 @@
+[
+  {
+    "id": "01-Joy-to-the-World",
+    "title": "01 Joy To The World",
+    "file": "01-Joy-to-the-World.mp3",
+    "analysis": "/assets/analysis/01-Joy-to-the-World.json"
+  },
+  {
+    "id": "02-Jingle-Bells",
+    "title": "02 Jingle Bells",
+    "file": "02-Jingle-Bells.mp3",
+    "analysis": "/assets/analysis/02-Jingle-Bells.json"
+  },
+  {
+    "id": "03-God-Rest-Ye-Merry-Gentlemen",
+    "title": "03 God Rest Ye Merry Gentlemen",
+    "file": "03-God-Rest-Ye-Merry-Gentlemen.mp3",
+    "analysis": "/assets/analysis/03-God-Rest-Ye-Merry-Gentlemen.json"
+  },
+  {
+    "id": "04-The-First-Noel",
+    "title": "04 The First Noel",
+    "file": "04-The-First-Noel.mp3",
+    "analysis": "/assets/analysis/04-The-First-Noel.json"
+  },
+  {
+    "id": "05-O-Holy-Night",
+    "title": "05 O Holy Night",
+    "file": "05-O-Holy-Night.mp3",
+    "analysis": "/assets/analysis/05-O-Holy-Night.json"
+  },
+  {
+    "id": "06-We-Wish-You-a-Merry-Christmas",
+    "title": "06 We Wish You A Merry Christmas",
+    "file": "06-We-Wish-You-a-Merry-Christmas.mp3",
+    "analysis": "/assets/analysis/06-We-Wish-You-a-Merry-Christmas.json"
+  }
+]

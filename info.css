@@ -1,0 +1,53 @@
+/* info.css — the start screen's few hints and the information window: a sheet
+   on the right (from below on a phone), so the village stays in sight. */
+#overlay .sub { text-wrap: balance; }
+#overlay .hint kbd { margin-right: 4px; }
+#overlay .hint span { white-space: nowrap; margin: 0 9px; }
+#infoBtn {
+  margin-top: 18px; font: inherit; font-size: 16px; color: #ffe0a0; background: none; border: 0; border-bottom: 1px solid rgba(201,153,46,0.55);
+  padding: 10px 4px; min-height: 44px; cursor: pointer; transition: color 0.2s, border-color 0.2s;
+}
+#infoBtn:hover { color: #fff3cf; border-color: #ffd97a; }
+#infoBtn:focus-visible, #info :focus-visible { outline: 2px solid #ffd97a; outline-offset: 2px; }
+
+#info {
+  position: fixed; inset: 0 0 0 auto; width: min(600px, 56vw); height: 100%; max-width: none; max-height: none; border: 0; overflow: hidden;
+  color: #e8e4d8; background: linear-gradient(270deg, rgba(6,9,20,0.95) 78%, rgba(6,9,20,0)); transition: opacity 0.4s ease, transform 0.5s ease;
+}
+@starting-style { #info[open] { opacity: 0; transform: translateX(28px); } }
+#info::backdrop { background: none; }
+/* what lies on the picture steps back while one reads */
+#overlay > * { transition: opacity 0.4s ease, transform 0.15s ease, color 0.2s, border-color 0.2s, box-shadow 0.15s ease; }
+body:has(#info[open]) :is(#overlay > *, #modes, #hud, #guide, #place, #prompt, #hunt, #task, #doors, #aim, #stick) { opacity: 0; }
+#info .text { height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 56px 64px 64px 112px; font-size: 16px; line-height: 1.6; scrollbar-width: thin; scrollbar-color: rgba(154,164,192,0.45) transparent; }
+#info .text:focus { outline: none; }
+#info h2 { font-weight: normal; font-size: 36px; line-height: 1.15; letter-spacing: 0.02em; color: #f5ead1; text-wrap: balance; }
+#info p { margin-top: 12px; color: #b9c1d8; }
+#info .shut { position: absolute; z-index: 1; top: 14px; right: 16px; width: 44px; height: 44px; background: none; border: 0; color: #cfd6ea; cursor: pointer; }
+#info .shut:hover { color: #ffe0a0; }
+#info a { color: #ffe0a0; text-underline-offset: 3px; }
+#infoTune { display: flex; gap: 12px; margin-top: 26px; }
+#infoTune i { flex: 1; height: 26px; border-radius: 4px; border: 1px solid var(--c); opacity: calc(0.35 + 0.65 * var(--v, 0)); background: color-mix(in srgb, var(--c) calc(100% * var(--v, 0)), rgba(8,10,22,0.6)); }
+#info .small { margin: 8px 0 22px; font-size: 14px; }
+#info details { border-top: 1px solid rgba(120,135,180,0.28); padding: 4px 0; }
+#info details[open] { padding-bottom: 18px; }
+#info summary { padding: 10px 0; min-height: 44px; font-size: 18px; color: #f5ead1; cursor: pointer; }
+#info summary:hover { color: #ffe0a0; }
+#info summary::marker { color: #c9992e; }
+#info dl { display: grid; grid-template-columns: 150px 1fr; gap: 9px 18px; }
+#info dt { color: #ffe0a0; }
+#info dd { color: #b9c1d8; }
+#info h3 { margin: 18px 0 8px; font-weight: normal; font-style: italic; font-size: 16px; color: #9aa4c0; }
+#info summary + h3 { margin-top: 0; }
+
+@media (pointer: coarse) { #overlay .hint { display: none; } }
+@media (max-width: 760px) {
+  #info { inset: auto 0 0; width: 100%; height: 78%; background: linear-gradient(0deg, rgba(6,9,20,0.96) 90%, rgba(6,9,20,0)); }
+  @starting-style { #info[open] { transform: translateY(28px); } }
+  #info .shut { top: 34px; right: 10px; }
+  #info .text { padding: 52px 20px 48px; }
+  #info h2 { font-size: 28px; padding-right: 48px; }
+  #info dl { grid-template-columns: 118px 1fr; gap: 8px 14px; }
+  #infoTune { gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { #info { transition: none; } }

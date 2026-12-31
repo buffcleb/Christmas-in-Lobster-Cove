@@ -1,0 +1,103 @@
+/* modes.css — the ways to visit: the choice at the top, its options, the
+   short introduction, place names. Quiet, in the song bar's own style. */
+#modes {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex; justify-content: center; gap: 4px;
+  padding: 14px 16px 30px; opacity: 0; pointer-events: none; transition: opacity 1s ease;
+  background: linear-gradient(0deg, rgba(4,6,14,0) 0%, rgba(4,6,14,0.62) 100%);
+}
+body.awake #modes, #modes:focus-within { opacity: 1; pointer-events: auto; }
+#modes button, #guide button {
+  font: inherit; font-size: 15px; color: #cfd6ea; background: none; border: 0; border-bottom: 1px solid transparent;
+  padding: 10px 14px; min-height: 44px; cursor: pointer; text-shadow: 0 1px 3px #000; transition: color 0.2s, border-color 0.2s;
+}
+#modes button:hover { color: #fff3cf; }
+#modes button[aria-pressed="true"] { color: #ffe0a0; border-bottom-color: #c9992e; }
+#optionsBtn { margin-left: 14px; }
+#modes button:focus-visible, #options :focus-visible, #guide button:focus-visible, .hudBtn:focus-visible { outline: 2px solid #ffd97a; outline-offset: 2px; }
+
+#options {
+  position: fixed; top: 74px; left: 50%; transform: translateX(-50%); z-index: 6; width: min(380px, calc(100vw - 24px));
+  max-height: calc(100vh - 170px); max-height: calc(100dvh - 170px); overflow: auto; padding: 14px 20px;
+  background: rgba(8,11,24,0.86); border: 1px solid rgba(120,135,180,0.3); border-radius: 10px; font-size: 15px;
+}
+#options[hidden], #options [hidden] { display: none; }
+#options label { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; color: #cfd6ea; }
+#options select {
+  font: inherit; font-size: 14px; color: #e8e4d8; background: #141a30; border: 1px solid rgba(120,135,180,0.4); border-radius: 6px; padding: 7px 8px; max-width: 210px;
+}
+#options input[type="range"] { width: 170px; accent-color: #e8a33d; }
+#options input[type="checkbox"] { width: 20px; height: 20px; accent-color: #e8a33d; }
+#options .row:not([hidden]) { display: flex; gap: 8px; padding-top: 10px; }
+#options .row button { flex: 1; min-height: 40px; }
+
+#guide {
+  position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 6; max-width: min(520px, calc(100vw - 24px));
+  display: flex; align-items: center; gap: 10px; padding: 8px 20px; min-height: 60px; font-size: 16px; line-height: 1.5; color: #e8e4d8;
+  background: rgba(8,11,24,0.8); border-radius: 10px; transition: opacity 0.6s ease;
+}
+#guide[hidden], #guide [hidden] { display: none; }
+#guide button { color: #ffe0a0; white-space: nowrap; }
+#place {
+  position: fixed; left: 28px; bottom: 84px; z-index: 4; font-style: italic; font-size: 24px; color: #f5ead1;
+  text-shadow: 0 1px 6px #000, 0 0 20px #000; opacity: 0; transition: opacity 1.2s ease; pointer-events: none;
+}
+#place.on { opacity: 0.92; }
+#prompt {
+  position: fixed; left: 50%; top: 58%; transform: translateX(-50%); z-index: 4; font: inherit; font-size: 16px; color: #ffe9b0;
+  background: rgba(8,10,22,0.6); border: 0; border-radius: 8px; padding: 10px 16px; min-height: 44px; cursor: pointer; text-shadow: 0 1px 3px #000;
+}
+#prompt[hidden] { display: none; }
+#hunt { position: fixed; left: 28px; top: 76px; z-index: 4; display: flex; align-items: center; gap: 12px; font-size: 16px; color: #f5ead1; text-shadow: 0 1px 4px #000; }
+#hunt[hidden] { display: none; }
+#huntDots { display: grid; grid-template-columns: repeat(6, 14px); gap: 6px; }
+#huntDots i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(232,228,216,0.5); background: rgba(8,10,22,0.45); transition: background 1s ease; }
+#huntDots i.on { background: var(--c); border-color: rgba(255,240,205,0.9); box-shadow: 0 0 8px var(--c); }
+#hunt button { font: inherit; font-size: 15px; color: #ffe0a0; background: rgba(8,10,22,0.5); border: 0; border-radius: 8px; padding: 10px 14px; min-height: 44px; cursor: pointer; }
+#hunt button:focus-visible { outline: 2px solid #ffd97a; outline-offset: 2px; }
+#task { position: fixed; left: 28px; top: 76px; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; max-width: min(440px, calc(100vw - 32px)); box-sizing: border-box; padding: 6px 14px 10px; border-radius: 10px; background: rgba(8,11,24,0.62); font-size: 16px; color: #f5ead1; }
+#task .dots { display: flex; gap: 6px; }
+#task .dots i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--c); background: rgba(8,10,22,0.45); transition: background 1s ease; }
+#task .dots i.on { background: var(--c); }
+#task .dots i.now { outline: 2px solid rgba(255,240,205,0.85); outline-offset: 2px; }
+#task span { font-variant-numeric: tabular-nums; white-space: pre; }
+#task p { flex-basis: 100%; margin: 0; line-height: 1.4; }
+#task button { font: inherit; font-size: 15px; color: #ffe0a0; background: rgba(8,10,22,0.5); border: 0; border-radius: 8px; padding: 10px 12px; min-height: 44px; cursor: pointer; }
+#task button:focus-visible { outline: 2px solid #ffd97a; outline-offset: 2px; }
+#task[hidden], #task [hidden], #task .dots[hidden] { display: none; }
+#task.hit span { animation: hit 0.5s ease-out; }
+@keyframes hit { from { color: #ffd45e; text-shadow: 0 0 14px #ffc13a; } }
+#doors { position: fixed; left: 28px; top: 76px; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 4px 6px 4px 14px; border-radius: 10px; background: rgba(8,11,24,0.62); font-size: 16px; color: #f5ead1; }
+#doors[hidden] { display: none; }
+#doors .dots { display: flex; gap: 5px; }
+#doors .dots i { width: 9px; height: 15px; border-radius: 5px 5px 1px 1px; border: 1px solid rgba(232,228,216,0.5); background: rgba(8,10,22,0.45); transition: background 1s ease; }
+#doors .dots i.on { background: var(--c); border-color: rgba(255,240,205,0.9); box-shadow: 0 0 8px var(--c); }
+#doors .dots i.now { outline: 2px solid rgba(255,240,205,0.85); outline-offset: 2px; }
+#doors button { font: inherit; font-size: 15px; color: #ffe0a0; background: rgba(8,10,22,0.5); border: 0; border-radius: 8px; padding: 10px 12px; min-height: 44px; cursor: pointer; }
+#doors button:focus-visible { outline: 2px solid #ffd97a; outline-offset: 2px; }
+#aim { display: none; position: fixed; left: 50%; top: 50%; z-index: 4; width: 18px; height: 18px; margin: -9px 0 0 -9px; border: 1.5px solid rgba(255,244,214,0.75); border-radius: 50%; box-shadow: 0 0 3px #000, inset 0 0 3px #000; pointer-events: none; }
+body.throwing #aim { display: block; }
+body.throwing #prompt { left: auto; right: 28px; top: auto; bottom: 110px; transform: none; }
+#stick { position: fixed; z-index: 4; width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 50%; border: 1px solid rgba(232,228,216,0.35); pointer-events: none; }
+#stick[hidden] { display: none; }
+#stick i { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: rgba(232,228,216,0.35); }
+
+body[data-mode="explore"] canvas, body[data-mode="adventure"] canvas, body[data-mode="houses"] canvas { touch-action: none; }
+body:not([data-mode="show"]) #camBtn { display: none; }
+body.finale #hunt { display: none; }
+body.finale #prompt { left: auto; right: 28px; top: auto; bottom: 84px; transform: none; }
+body.bare #modes, body.bare #hud, body.bare #options, body.bare #guide, body.bare #place, body.bare #prompt, body.bare #stick, body.bare #hunt, body.bare #task, body.bare #doors, body.bare #aim { display: none; }
+body.bare { cursor: none; }
+@media (max-width: 640px) {
+  #modes { padding: 8px 4px 22px; gap: 0; flex-wrap: wrap; }
+  #modes button { font-size: 13px; padding: 8px 7px; }
+  #optionsBtn { margin-left: 0; }
+  #options { top: 106px; }
+  #hunt { left: 16px; top: 112px; gap: 10px; }
+  #task { left: 16px; top: 112px; font-size: 15px; }
+  #doors { left: 16px; top: 112px; font-size: 15px; }
+  body.throwing #prompt { right: 16px; bottom: 236px; min-width: 104px; min-height: 64px; font-size: 18px; }
+  #guide { bottom: 150px; font-size: 15px; width: calc(100vw - 24px); }
+  #guide span { flex: 1; }
+  #place { left: 16px; bottom: 124px; font-size: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { #modes, #place, #guide { transition: none; } }

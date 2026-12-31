@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Christmas in Lobster Cove</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext x='4' y='26' font-size='26'%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #05070f; }
+    body { font-family: 'Georgia', 'Times New Roman', serif; color: #e8e4d8; }
+    #app { position: fixed; inset: 0; }
+    canvas { display: block; }
+
+    /* ---------- Start overlay ---------- */
+    #overlay {
+      position: fixed; inset: 0; z-index: 10;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: radial-gradient(ellipse at 50% 40%, rgba(10,16,38,0.88), rgba(3,5,12,0.97));
+      transition: opacity 1.2s ease; text-align: center; padding: 24px;
+    }
+    #overlay.hidden { opacity: 0; pointer-events: none; }
+    #overlay h1 {
+      font-size: clamp(34px, 6vw, 72px); font-weight: normal; letter-spacing: 0.06em;
+      color: #f5ead1; text-shadow: 0 0 30px rgba(255, 190, 80, 0.35), 0 2px 4px #000;
+      margin-bottom: 8px;
+    }
+    #overlay .sub {
+      font-style: italic; color: #9aa4c0; margin-bottom: 42px; font-size: clamp(14px, 2vw, 19px);
+    }
+    #startBtn {
+      font-family: inherit; font-size: clamp(20px, 2.6vw, 28px); letter-spacing: 0.08em;
+      color: #1a1206; background: linear-gradient(180deg, #ffd97a, #e8a33d);
+      border: 2px solid #8a5c1a; border-radius: 999px; padding: 18px 58px; cursor: pointer;
+      box-shadow: 0 0 40px rgba(255, 180, 60, 0.45), inset 0 1px 0 rgba(255,255,255,0.6);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    #startBtn:hover { transform: scale(1.05); box-shadow: 0 0 70px rgba(255, 190, 70, 0.7), inset 0 1px 0 rgba(255,255,255,0.6); }
+    #startBtn:active { transform: scale(0.98); }
+    #overlay .hint { margin-top: 34px; color: #6b7492; font-size: 14px; line-height: 1.8; }
+    kbd {
+      font-family: inherit; background: #1a2138; border: 1px solid #333f61; border-radius: 4px;
+      padding: 1px 7px; font-size: 12px; color: #b8c2e0;
+    }
+
+    /* ---------- HUD / song bar (round 26) ---------- */
+    #hud {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 10px 16px; opacity: 0; transition: opacity 1s ease;
+      pointer-events: none; /* the hidden row must not eat canvas clicks */
+      background: linear-gradient(180deg, rgba(4,6,14,0) 0%, rgba(4,6,14,0.7) 55%, rgba(4,6,14,0.88) 100%);
+    }
+    #hud.visible { opacity: 1; pointer-events: auto; }
+    #songTitle {
+      font-style: italic; font-size: 17px; color: #cfd6ea; text-shadow: 0 1px 3px #000;
+      background: rgba(5, 8, 18, 0.45); padding: 6px 14px; border-radius: 8px;
+    }
+    .barBtn {
+      min-height: 40px; min-width: 40px; padding: 0 10px;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    #playBtn .icPlay { display: none; }
+    #playBtn.paused .icPlay { display: block; }
+    #playBtn.paused .icPause { display: none; }
+    #barTime {
+      font-size: 13px; color: #9aa4c0; text-shadow: 0 1px 3px #000;
+      min-width: 86px; text-align: right; font-variant-numeric: tabular-nums;
+    }
+    /* the bulb-string seek bar: canvas + an invisible range input on top */
+    #barWrap { position: relative; flex: 1 1 160px; min-width: 120px; height: 30px; }
+    #bulbBar { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #barRange {
+      position: absolute; inset: 0; width: 100%; height: 100%; margin: 0;
+      opacity: 0; cursor: pointer; -webkit-appearance: none; appearance: none;
+    }
+    #barLabel {
+      position: absolute; bottom: 100%; left: 0; transform: translateX(-50%);
+      background: rgba(8, 10, 22, 0.9); border: 1px solid rgba(120, 135, 180, 0.35);
+      color: #cfd6ea; font-size: 11px; padding: 2px 7px; border-radius: 4px;
+      pointer-events: none; opacity: 0; transition: opacity 0.15s; white-space: nowrap;
+    }
+    #barLabel.on { opacity: 1; }
+    #hudRight { display: flex; gap: 8px; margin-left: auto; }
+    /* synth mode (no manifest): the bar and its three buttons are hidden */
+    #hud.synth .barOnly { display: none; }
+    /* narrow screens: the title sits on its own line above the row; the time
+       stays on the buttons' line at the left (smaller gaps and padding) */
+    @media (max-width: 560px) {
+      #songTitle { order: -1; flex-basis: 100%; text-align: center; }
+      #hud { gap: 6px; padding: 8px 10px; }
+      .hudBtn { padding: 7px 9px; font-size: 12px; }
+      #barWrap { min-width: 90px; }
+      #barTime { min-width: 0; }
+    }
+    .hudBtn {
+      font-family: inherit; font-size: 13px; color: #cfd6ea; background: rgba(10, 15, 32, 0.6);
+      border: 1px solid rgba(120, 135, 180, 0.35); border-radius: 8px; padding: 7px 13px;
+      cursor: pointer; transition: background 0.2s;
+    }
+    .hudBtn:hover { background: rgba(30, 40, 75, 0.8); }
+    .hudBtn.active { background: rgba(90, 70, 20, 0.7); border-color: #c9992e; color: #ffe9b0; }
+    #toast {
+      position: fixed; top: 26px; left: 50%; transform: translateX(-50%); z-index: 6;
+      font-style: italic; font-size: 16px; color: #ffe9b0; text-shadow: 0 1px 4px #000;
+      background: rgba(8, 10, 22, 0.55); padding: 8px 20px; border-radius: 999px;
+      opacity: 0; transition: opacity 0.6s ease; pointer-events: none;
+    }
+    #toast.visible { opacity: 1; }
+
+    /* ---------- cinematic-exit fade ---------- */
+    #fade {
+      position: fixed; inset: 0; z-index: 8; background: #04060c;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+    }
+    #fade.on { opacity: 1; }
+  </style>
+  <link rel="stylesheet" href="./modes.css" />
+  <link rel="stylesheet" href="./info.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./node_modules/three/build/three.module.js",
+        "three/addons/": "./node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+
+  <div id="overlay">
+    <h1>Christmas in Lobster Cove</h1>
+    <div class="sub">carols, lights &amp; snow in a New England harbor village</div>
+    <button id="startBtn">✦ Start the Show ✦</button>
+    <div class="hint">
+      <span><kbd>C</kbd>cinematic camera</span> <span><kbd>N</kbd>next song</span> <span><kbd>M</kbd>mute</span> <span><kbd>F</kbd>full screen</span>
+    </div>
+    <button id="infoBtn" type="button" aria-haspopup="dialog">How it works, and all the keys</button>
+  </div>
+
+  <div id="hud">
+    <button class="hudBtn barBtn barOnly" id="prevBtn" aria-label="Previous song" title="Previous song">
+      <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2h2.4v12H3zM13.5 2v12L6.2 8z"/></svg>
+    </button>
+    <button class="hudBtn barBtn barOnly paused" id="playBtn" aria-label="Pause" title="Pause">
+      <svg class="icPause" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/></svg>
+      <svg class="icPlay" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4.5 2.5v11L13 8z"/></svg>
+    </button>
+    <button class="hudBtn barBtn barOnly" id="nextBtn" aria-label="Next song" title="Next song">
+      <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M10.6 2H13v12h-2.4zM2.5 2v12L9.8 8z"/></svg>
+    </button>
+    <div id="songTitle"></div>
+    <div id="barWrap" class="barOnly">
+      <canvas id="bulbBar" aria-hidden="true"></canvas>
+      <input id="barRange" type="range" min="0" max="1000" step="1" value="0" aria-label="Position in song" />
+      <div id="barLabel" aria-hidden="true"></div>
+    </div>
+    <div id="barTime" class="barOnly">0:00 / 0:00</div>
+    <div id="hudRight">
+      <button class="hudBtn" id="camBtn">🎥 Cinematic</button>
+      <button class="hudBtn" id="muteBtn">🔊 Sound</button>
+      <button class="hudBtn" id="qualityBtn">✨ Quality: High</button>
+    </div>
+  </div>
+  <nav id="modes" aria-label="Ways to visit"></nav>
+  <section id="options" aria-label="Options" hidden></section>
+  <div id="guide" role="status" hidden><span></span><button type="button">Got it</button></div>
+  <div id="hunt" hidden><div id="huntDots" role="img"></div><span id="huntCount"></span><button type="button"></button></div>
+  <div id="task" hidden><div class="dots" role="img"></div><span role="status"></span><button type="button"></button><button type="button"></button><p></p></div>
+  <div id="doors" hidden><div class="dots" role="img"></div><span role="status"></span><button type="button"></button></div>
+  <div id="aim" aria-hidden="true"></div>
+  <div id="place" aria-live="polite"></div>
+  <button id="prompt" type="button" hidden></button>
+  <div id="stick" hidden><i></i></div>
+  <dialog id="info" aria-labelledby="infoTitle">
+    <button type="button" class="shut" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <div class="text" tabindex="-1">
+      <h2 id="infoTitle">Welcome to Lobster Cove</h2>
+      <p>A small New England harbor on Christmas Eve. Six carols play, and the village turns them into light. You can watch, walk around in it, or just sit by the water.</p>
+      <div id="infoTune" aria-hidden="true"></div>
+      <p class="small">The eight houses, live. Each one lights for its own step of the scale.</p>
+
+      <details open>
+        <summary>Five ways to visit</summary>
+        <dl>
+          <dt>Light show</dt><dd>The camera follows the music. Click the village for fireworks.</dd>
+          <dt>Explore</dt><dd>Walk the streets and the wharf. Five parcels wait to be delivered, and there are snowballs to throw.</dd>
+          <dt>Relax</dt><dd>Quiet views, with softer lights and the sound of the waves if you like.</dd>
+          <dt>Adventure</dt><dd>The wind took twelve ornaments off the lobster trap tree. Bring them all home and see what the village does.</dd>
+          <dt>Visit the houses</dt><dd>Ten doors stand open tonight, and none of them leads where you would think. The lighthouse can be climbed.</dd>
+        </dl>
+      </details>
+
+      <details>
+        <summary>All the keys</summary>
+        <h3>Anywhere</h3>
+        <dl>
+          <dt><kbd>1</kbd> to <kbd>5</kbd></dt><dd>the five ways to visit</dd>
+          <dt><kbd>Space</kbd></dt><dd>pause and play</dd>
+          <dt><kbd>N</kbd></dt><dd>next song</dd>
+          <dt><kbd>Shift</kbd> <kbd>←</kbd> <kbd>→</kbd></dt><dd>back or forward 5 seconds</dd>
+          <dt><kbd>M</kbd></dt><dd>sound on or off</dd>
+          <dt><kbd>F</kbd></dt><dd>full screen</dd>
+          <dt><kbd>H</kbd></dt><dd>hide everything but the village</dd>
+          <dt><kbd>Q</kbd></dt><dd>picture quality</dd>
+          <dt><kbd>B</kbd></dt><dd>miniature lens: a soft foreground and distance</dd>
+          <dt><kbd>D</kbd></dt><dd>drawing speed, in numbers</dd>
+          <dt><kbd>I</kbd></dt><dd>this window</dd>
+        </dl>
+        <h3>Light show</h3>
+        <dl>
+          <dt><kbd>C</kbd></dt><dd>the show’s camera, or your own: drag to turn, scroll to zoom</dd>
+          <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>previous and next song</dd>
+        </dl>
+        <h3>On foot</h3>
+        <dl>
+          <dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>walk, or use the arrows; <kbd>Shift</kbd> goes faster</dd>
+          <dt>Mouse</dt><dd>look around; <kbd>Esc</kbd> frees the pointer</dd>
+          <dt><kbd>E</kbd></dt><dd>take, knock, go in, sit down or throw</dd>
+          <dt><kbd>G</kbd></dt><dd>a clue, the next label or door, or a new round of snowballs</dd>
+        </dl>
+        <h3>Relax</h3>
+        <dl>
+          <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>another view</dd>
+        </dl>
+        <p>On a phone, the left thumb walks and the right thumb looks around. A gamepad works too.</p>
+      </details>
+
+      <details>
+        <summary>What follows what</summary>
+        <dl>
+          <dt>Houses</dt><dd>the tune, one house for each step of the scale</dd>
+          <dt>Lighthouse, trap tree</dt><dd>loudness, filling from the bottom up</dd>
+          <dt>Sea wall</dt><dd>the beat, one post at a time</dd>
+          <dt>Wharf</dt><dd>the drums</dd>
+          <dt>Boats</dt><dd>the low notes, filling like a glass</dd>
+          <dt>Colors</dt><dd>they change when a new part of the song begins</dd>
+        </dl>
+      </details>
+
+      <details>
+        <summary>Listening to a song</summary>
+        <p>Every song was studied before you came. A program called Demucs took each recording apart into voice, drums, bass and everything else. Another found the tune, the beats, the drum hits and the places where a new part begins.</p>
+        <p>The result is a small file of times and strengths beside each song. While it plays, the page looks up where the song is and sets the lights to match, so they stay in step when you skip or go back.</p>
+      </details>
+
+      <details>
+        <summary>Directing the show</summary>
+        <p>The camera cuts are planned before the first note. They fall on beats, where a new part begins or the loudness changes, and quiet passages get other views than loud ones. Fireworks go up on the strongest moment in each stretch of a song, Santa comes by about three quarters of the way through, and the last song ends with the biggest fireworks.</p>
+      </details>
+
+      <details>
+        <summary>Building the village</summary>
+        <p>There are no 3D models or photographs to download. The houses, boats, trees and people are put together from simple shapes in code, and the shingles, wood and snow are painted by code as the page opens.</p>
+        <p>The rooms behind the windows aren’t really there. The graphics card works out what you would see through the glass, so the view shifts as you walk past.</p>
+        <p>To let you walk, the page looks over the finished village and notes, every 20 centimeters, how high the ground is and where nobody can stand.</p>
+      </details>
+
+      <details>
+        <summary>Water, snow and light</summary>
+        <p>The harbor is a real reflection: the village is drawn a second time from below the water and bent by the waves. The boats ride those same waves.</p>
+        <p>Snowflakes have no light of their own. They show up in the moonlight, near the lamps and in the lighthouse beam. If the picture runs slowly, a lower quality with <kbd>Q</kbd> helps.</p>
+      </details>
+
+      <details>
+        <summary>The songs</summary>
+        <p>All six are recordings by Starlifter and Roots in Blue of the United States Air Force Band of Mid-America, listed as public domain on <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a>. Their use here doesn’t mean the Air Force endorses this page.</p>
+      </details>
+
+      <details>
+        <summary>Built with</summary>
+        <p>Plain JavaScript and Three.js for the picture, and the browser’s own Web Audio for the sound. Your settings, ornaments and parcels are kept in this browser only.</p>
+      </details>
+    </div>
+  </dialog>
+  <div id="toast"></div>
+  <div id="fade"></div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

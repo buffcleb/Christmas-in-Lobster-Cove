@@ -1,0 +1,21 @@
+{
+  "name": "christmas-in-lobster-cove",
+  "version": "1.0.0",
+  "description": "A New England lobster village on Christmas Eve that plays music as light, in your browser",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "setup-audio": "python3 -m venv .venv-audio && .venv-audio/bin/pip install --upgrade pip && .venv-audio/bin/pip install -r tools/requirements.txt",
+    "separate": ".venv-audio/bin/python tools/separate.py",
+    "score": ".venv-audio/bin/python tools/score.py",
+    "check": "node scripts/run-tests.mjs"
+  },
+  "dependencies": {
+    "three": "^0.160.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  }
+}

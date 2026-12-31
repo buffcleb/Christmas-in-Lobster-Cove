@@ -1,0 +1,9 @@
+node_modules/
+.venv-audio/
+
+# made again by `npm run separate`
+assets/stems/
+
+__pycache__/
+.DS_Store
+*.log
